@@ -4,6 +4,7 @@ import math
 import random
 import time
 import uuid
+import sys
 
 from pathlib import Path
 from datetime import datetime
@@ -653,9 +654,14 @@ class TargetExperimentApp(App):
         Window.fullscreen = "auto"
         Window.show_cursor = True
 
-        self.csv_path = (
-            Path(__file__).resolve().parent / CSV_FILENAME
-        )
+        if getattr(sys, "frozen", False):
+            # Running as a packaged executable
+            app_dir = Path(sys.executable).resolve().parent
+        else:
+            # Running as a Python script
+            app_dir = Path(__file__).resolve().parent
+
+        self.csv_path = app_dir / CSV_FILENAME
 
         manager = ScreenManager()
 
