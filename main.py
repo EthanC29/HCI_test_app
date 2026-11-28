@@ -64,6 +64,7 @@ CSV_FIELDS = [
     "target_diameter_px",
     "target_x_px",
     "target_y_px",
+    "average_target_distance_mm",
     "selection_x_px",
     "selection_y_px",
     "appearance_timestamp",
@@ -653,7 +654,7 @@ class TargetExperimentApp(App):
         Window.show_cursor = True
 
         self.csv_path = (
-            Path(self.user_data_dir) / CSV_FILENAME
+            Path(__file__).resolve().parent / CSV_FILENAME
         )
 
         manager = ScreenManager()
