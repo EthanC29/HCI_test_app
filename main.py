@@ -4,6 +4,8 @@ import math
 import random
 import time
 import uuid
+import ctypes
+import ctypes.wintypes
 import sys
 
 from pathlib import Path
@@ -11,7 +13,12 @@ from datetime import datetime
 
 from kivy.config import Config
 
+Config.set("graphics", "fullscreen", "0")
+Config.set("graphics", "resizable", "0")
+Config.set("graphics", "width", "1920")
+Config.set("graphics", "height", "1080")
 Config.set("graphics", "show_cursor", "1")
+
 Config.set("input", "mouse", "mouse,disable_multitouch")
 
 from kivy.app import App
@@ -651,8 +658,43 @@ class TargetExperimentApp(App):
 
         self.title = "Target Selection Experiment"
 
-        Window.fullscreen = "auto"
+        Window.fullscreen = False
         Window.show_cursor = True
+
+        MAX_WIDTH = 1920
+        MAX_HEIGHT = 1080
+
+        if sys.platform == "win32":
+
+            # Get available screen area, excluding the taskbar
+            rect = ctypes.wintypes.RECT()
+
+            ctypes.windll.user32.SystemParametersInfoW(
+                0x0030, 0, ctypes.byref(rect), 0
+            )
+
+            screen_width = rect.right - rect.left
+            screen_height = rect.bottom - rect.top
+
+            # Leave room for window borders and title bar
+            available_width = screen_width - 20
+            available_height = screen_height - 50
+
+            # Maintain a 16:9 aspect ratio
+            scale = min(
+                1.0,
+                available_width / MAX_WIDTH,
+                available_height / MAX_HEIGHT
+            )
+
+            window_width = int(MAX_WIDTH * scale)
+            window_height = int(MAX_HEIGHT * scale)
+
+            Window.size = (window_width, window_height)
+
+            # Centre the window
+            Window.left = rect.left + (screen_width - window_width) // 2
+            Window.top = rect.top + (screen_height - window_height) // 2
 
         if getattr(sys, "frozen", False):
             # Running as a packaged executable
