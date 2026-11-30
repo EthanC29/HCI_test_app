@@ -16,36 +16,38 @@ from kivy.config import Config
 MAX_WIDTH = 1920
 MAX_HEIGHT = 1080
 
-window_width = MAX_WIDTH
-window_height = MAX_HEIGHT
+window_width = 800
+window_height = 450
 
 if sys.platform == "win32":
 
-    # Account for Windows display scaling
-    try:
-        ctypes.windll.shcore.SetProcessDpiAwareness(2)
-    except (AttributeError, OSError):
-        ctypes.windll.user32.SetProcessDPIAware()
+    user32 = ctypes.windll.user32
 
-    # Get usable screen area, excluding the taskbar
+    # Use DPI-unaware coordinates for sizing
+    try:
+        user32.SetProcessDpiAwarenessContext(
+            ctypes.c_void_p(-1)
+        )
+    except AttributeError:
+        pass
+
+    # Get usable screen dimensions
     rect = ctypes.wintypes.RECT()
 
-    success = ctypes.windll.user32.SystemParametersInfoW(
+    if user32.SystemParametersInfoW(
         0x0030, 0, ctypes.byref(rect), 0
-    )
-
-    if success:
+    ):
         screen_width = rect.right - rect.left
         screen_height = rect.bottom - rect.top
     else:
-        screen_width = ctypes.windll.user32.GetSystemMetrics(0)
-        screen_height = ctypes.windll.user32.GetSystemMetrics(1)
+        screen_width = user32.GetSystemMetrics(0)
+        screen_height = user32.GetSystemMetrics(1)
 
-    # Allow space for borders and title bar
-    available_width = screen_width - 40
-    available_height = screen_height - 80
+    # Limit the window to 85% of the usable screen
+    available_width = int(screen_width * 0.85)
+    available_height = int(screen_height * 0.85)
 
-    # Scale down while maintaining a 16:9 aspect ratio
+    # Maintain 16:9 aspect ratio
     scale = min(
         1.0,
         available_width / MAX_WIDTH,
@@ -55,11 +57,12 @@ if sys.platform == "win32":
     window_width = int(MAX_WIDTH * scale)
     window_height = int(MAX_HEIGHT * scale)
 
-Config.set("graphics", "fullscreen", "0")
-Config.set("graphics", "resizable", "0")
 Config.set("graphics", "width", str(window_width))
 Config.set("graphics", "height", str(window_height))
+Config.set("graphics", "fullscreen", "0")
+Config.set("graphics", "resizable", "0")
 Config.set("graphics", "position", "auto")
+Config.set("graphics", "borderless", "0")
 Config.set("graphics", "show_cursor", "1")
 
 Config.set("input", "mouse", "mouse,disable_multitouch")
