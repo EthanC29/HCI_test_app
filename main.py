@@ -13,10 +13,53 @@ from datetime import datetime
 
 from kivy.config import Config
 
+MAX_WIDTH = 1920
+MAX_HEIGHT = 1080
+
+window_width = MAX_WIDTH
+window_height = MAX_HEIGHT
+
+if sys.platform == "win32":
+
+    # Account for Windows display scaling
+    try:
+        ctypes.windll.shcore.SetProcessDpiAwareness(2)
+    except (AttributeError, OSError):
+        ctypes.windll.user32.SetProcessDPIAware()
+
+    # Get usable screen area, excluding the taskbar
+    rect = ctypes.wintypes.RECT()
+
+    success = ctypes.windll.user32.SystemParametersInfoW(
+        0x0030, 0, ctypes.byref(rect), 0
+    )
+
+    if success:
+        screen_width = rect.right - rect.left
+        screen_height = rect.bottom - rect.top
+    else:
+        screen_width = ctypes.windll.user32.GetSystemMetrics(0)
+        screen_height = ctypes.windll.user32.GetSystemMetrics(1)
+
+    # Allow space for borders and title bar
+    available_width = screen_width - 40
+    available_height = screen_height - 80
+
+    # Scale down while maintaining a 16:9 aspect ratio
+    scale = min(
+        1.0,
+        available_width / MAX_WIDTH,
+        available_height / MAX_HEIGHT
+    )
+
+    window_width = int(MAX_WIDTH * scale)
+    window_height = int(MAX_HEIGHT * scale)
+
 Config.set("graphics", "fullscreen", "0")
 Config.set("graphics", "resizable", "0")
-Config.set("graphics", "width", "1920")
-Config.set("graphics", "height", "1080")
+Config.set("graphics", "width", str(window_width))
+Config.set("graphics", "height", str(window_height))
+Config.set("graphics", "position", "auto")
 Config.set("graphics", "show_cursor", "1")
 
 Config.set("input", "mouse", "mouse,disable_multitouch")
@@ -658,49 +701,11 @@ class TargetExperimentApp(App):
 
         self.title = "Target Selection Experiment"
 
-        Window.fullscreen = False
         Window.show_cursor = True
 
-        MAX_WIDTH = 1920
-        MAX_HEIGHT = 1080
-
-        if sys.platform == "win32":
-
-            # Get available screen area, excluding the taskbar
-            rect = ctypes.wintypes.RECT()
-
-            ctypes.windll.user32.SystemParametersInfoW(
-                0x0030, 0, ctypes.byref(rect), 0
-            )
-
-            screen_width = rect.right - rect.left
-            screen_height = rect.bottom - rect.top
-
-            # Leave room for window borders and title bar
-            available_width = screen_width - 20
-            available_height = screen_height - 50
-
-            # Maintain a 16:9 aspect ratio
-            scale = min(
-                1.0,
-                available_width / MAX_WIDTH,
-                available_height / MAX_HEIGHT
-            )
-
-            window_width = int(MAX_WIDTH * scale)
-            window_height = int(MAX_HEIGHT * scale)
-
-            Window.size = (window_width, window_height)
-
-            # Centre the window
-            Window.left = rect.left + (screen_width - window_width) // 2
-            Window.top = rect.top + (screen_height - window_height) // 2
-
         if getattr(sys, "frozen", False):
-            # Running as a packaged executable
             app_dir = Path(sys.executable).resolve().parent
         else:
-            # Running as a Python script
             app_dir = Path(__file__).resolve().parent
 
         self.csv_path = app_dir / CSV_FILENAME
