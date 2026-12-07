@@ -134,26 +134,17 @@ button {
     background-color: #8e0000;
 }
 
-.link-section {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-top: 15px;
-    width: 100%;
-}
-
-#customLink {
-    width: 100%;
-    padding: 10px;
-    box-sizing: border-box;
-}
-
-#openLink {
+#survey {
     background-color: #1565c0;
     color: white;
     border: none;
+    width: 100%;
 }
 
-#openLink:hover {
+#survey:hover {
     background-color: #0d47a1;
+}
+
+#survey:active {
+    background-color: #0a357a;
 }
