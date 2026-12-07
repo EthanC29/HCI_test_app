@@ -50,5 +50,30 @@ $('adjust').onclick = e => { if (e.target.dataset.d) { barWidth += Number(e.targ
 $('savecal').onclick = () => { $('ppm').value = barWidth / 50; show('params'); };
 function csvCell(v) { let s = String(v ?? ''); if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replaceAll('"', '""') + '"'; }
 $('export').onclick = () => { if (!rows.length) { status('No recorded results yet.'); return; } const csv = [fields.join(','), ...rows.map(r => fields.map(f => csvCell(r[f])).join(','))].join('\r\n'); const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); const a = document.createElement('a'); a.href = url; a.download = 'experiment_results.csv'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000); status('CSV export requested. Check your Downloads or Files app.'); };
+$('purge').onclick = () => {
+
+    if (!rows.length) {
+        status('No recorded data to purge.');
+        return;
+    }
+
+    const confirmed = confirm(
+        `Are you sure you want to permanently delete all ${rows.length} recorded attempts?`
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    try {
+        localStorage.removeItem(storageKey);
+        rows.length = 0;
+
+        status('All recorded experiment data has been purged.');
+
+    } catch (error) {
+        status('Unable to purge stored data.');
+    }
+};
 window.addEventListener('resize', () => { if (active && (arena.clientWidth !== run.w || arena.clientHeight !== run.h)) { active = false; if (!run.practice) persist(); show('params'); status('Experiment interrupted by screen size change. Partial recorded data retained; recalibrate and restart.'); } });
 status(`${rows.length} recorded attempts available for export.`);

@@ -119,3 +119,17 @@ button {
 #status {
     overflow-wrap: anywhere
 }
+
+#purge {
+    background-color: #c62828;
+    color: white;
+    border: none;
+}
+
+#purge:hover {
+    background-color: #b71c1c;
+}
+
+#purge:active {
+    background-color: #8e0000;
+}
