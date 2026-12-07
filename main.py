@@ -1,12 +1,15 @@
+#Pydroid run kivy
 
 import csv
 import math
 import random
 import time
 import uuid
-import ctypes
-import ctypes.wintypes
 import sys
+
+if sys.platform == "win32":
+    import ctypes
+    import ctypes.wintypes
 
 from pathlib import Path
 from datetime import datetime
@@ -65,7 +68,21 @@ Config.set("graphics", "position", "auto")
 Config.set("graphics", "borderless", "0")
 Config.set("graphics", "show_cursor", "1")
 
-Config.set("input", "mouse", "mouse,disable_multitouch")
+if sys.platform == "win32":
+    Config.set("input", "mouse", "mouse,disable_multitouch")
+
+# ==========================================
+# ANDROID CONFIGURATION (ADD THIS)
+# ==========================================
+
+from kivy.utils import platform
+
+if platform == "android":
+    Config.set("graphics", "fullscreen", "auto")
+
+# ==========================================
+# EXISTING KIVY IMPORTS
+# ==========================================
 
 from kivy.app import App
 from kivy.core.window import Window
@@ -704,7 +721,8 @@ class TargetExperimentApp(App):
 
         self.title = "Target Selection Experiment"
 
-        Window.show_cursor = True
+        if platform == "win" and Window is not None:
+            Window.show_cursor = True
 
         if getattr(sys, "frozen", False):
             app_dir = Path(sys.executable).resolve().parent

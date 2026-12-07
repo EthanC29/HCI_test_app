@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>HCI Target Experiment</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <main id="app">
+        <section id="params">
+            <h1>Target Selection Experiment</h1><label>Participant ID / initials<input
+                    id="participant"></label><label>Input method<select id="method">
+                    <option>Mouse</option>
+                    <option>Stylus</option>
+                    <option>Finger</option>
+                </select></label><label>Device type<select id="device">
+                    <option>Desktop</option>
+                    <option>Tablet</option>
+                </select></label><label>Session / trial<input id="session" value="1"></label><label>Pixels per mm<input
+                    id="ppm" type="number" min="0" step="any"></label><button id="calibrate">Calibrate screen</button>
+            <div class="buttons"><button id="test">Test</button><button id="start">Start</button></div><button
+                id="export">Export CSV</button>
+            <p id="status" role="status"></p>
+        </section>
+        <section id="calibration" hidden>
+            <h2>Adjust the bar to exactly 50 mm using a ruler</h2>
+            <div id="bar"></div>
+            <div class="buttons" id="adjust"><button data-d="-10">−10</button><button data-d="-1">−1</button><button
+                    data-d="1">+1</button><button data-d="10">+10</button></div><button id="savecal">Save
+                calibration</button>
+        </section>
+        <section id="arena" hidden>
+            <div id="target"></div>
+        </section>
+        <section id="interim" hidden>
+            <h2 id="message"></h2><button id="continue">Continue</button>
+        </section>
+    </main>
+    <script src="script.js"></script>
+</body>
+
+</html>

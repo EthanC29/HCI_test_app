@@ -1,0 +1,121 @@
+* {
+    box-sizing: border-box
+}
+
+body {
+    margin: 0;
+    background: #20242b;
+    color: white;
+    font: 16px system-ui, sans-serif;
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    min-height: 100dvh
+}
+
+#app {
+    width: min(100vw, 1920px);
+    height: min(100vh, 1080px);
+    height: min(100dvh, 1080px);
+    position: relative;
+    overflow: hidden;
+    background: #20242b
+}
+
+section {
+    height: 100%;
+    padding: 20px;
+    overflow: auto
+}
+
+section[hidden] {
+    display: none !important
+}
+
+#params,
+#calibration,
+#interim {
+    max-width: 650px;
+    margin: auto
+}
+
+h1,
+h2 {
+    text-align: center
+}
+
+label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 8px 0
+}
+
+input,
+select,
+button {
+    font: inherit;
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #777
+}
+
+input,
+select {
+    width: 50%;
+    min-width: 0
+}
+
+button {
+    background: #e5e7eb;
+    color: #111;
+    cursor: pointer;
+    width: 100%;
+    margin: 5px 0;
+    touch-action: manipulation
+}
+
+.buttons {
+    display: flex;
+    gap: 10px
+}
+
+#start,
+#continue {
+    background: #28794c;
+    color: white
+}
+
+#bar {
+    height: 10px;
+    width: 190px;
+    background: white;
+    margin: 40px auto
+}
+
+#arena {
+    position: absolute;
+    inset: 0;
+    background: white;
+    padding: 0;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none
+}
+
+#target {
+    position: absolute;
+    border-radius: 50%;
+    background: #1959d1;
+    pointer-events: none
+}
+
+#interim {
+    align-content: center
+}
+
+#status {
+    overflow-wrap: anywhere
+}
