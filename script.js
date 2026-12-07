@@ -77,3 +77,41 @@ $('purge').onclick = () => {
 };
 window.addEventListener('resize', () => { if (active && (arena.clientWidth !== run.w || arena.clientHeight !== run.h)) { active = false; if (!run.practice) persist(); show('params'); status('Experiment interrupted by screen size change. Partial recorded data retained; recalibrate and restart.'); } });
 status(`${rows.length} recorded attempts available for export.`);
+
+// Load previously saved link
+const linkInput = document.getElementById("customLink");
+
+linkInput.value = localStorage.getItem("customLink") || "";
+
+// Save link whenever it is edited
+linkInput.addEventListener("input", () => {
+    localStorage.setItem("customLink", linkInput.value);
+});
+
+// Open the saved link
+document.getElementById("openLink").onclick = () => {
+
+    let url = linkInput.value.trim();
+
+    if (!url) {
+        alert("Please enter a link.");
+        return;
+    }
+
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(url)) {
+        url = "https://" + url;
+    }
+
+    try {
+        const parsed = new URL(url);
+
+        if (!["http:", "https:"].includes(parsed.protocol)) {
+            throw new Error("Invalid protocol");
+        }
+
+        window.open(parsed.href, "_blank", "noopener,noreferrer");
+
+    } catch (error) {
+        alert("Please enter a valid website URL.");
+    }
+};
